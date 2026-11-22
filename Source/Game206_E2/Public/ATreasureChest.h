@@ -36,7 +36,11 @@ protected:
 	
 	// Called when chest is collected
 	UFUNCTION()
-	void Collected();
+	void Collected(AActor* Collector);
+	
+	// Blueprint adds the player and team scores when this is called
+	UFUNCTION(BlueprintImplementableEvent)
+	void UpdateScores(AActor* Collector);
 	
 	// Overlap Func
 	UFUNCTION()

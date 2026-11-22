@@ -32,7 +32,7 @@ AATreasureChest::AATreasureChest()
 	TreasureChest_StaticMesh->SetupAttachment(TreasureChest_BoxComponent);
 	TreasureChest_StaticMesh->SetGenerateOverlapEvents(false);
 	
-	//
+	// Run our overlap function when something touches the box
 	TreasureChest_BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AATreasureChest::OnBeginOverlapComponentEvent);
 }
 
@@ -48,8 +48,8 @@ void AATreasureChest::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-//
-void AATreasureChest::Collected()
+// Opens the chest once and tells Blueprint to update the scores
+void AATreasureChest::Collected(AActor* Collector)
 {
 	// if already collected do nothing
 	if (bCollected)
@@ -57,6 +57,8 @@ void AATreasureChest::Collected()
 	
 	// Make it open
 	bCollected = true;
+	
+	UpdateScores(Collector);
 	
 	// Debug message
 	UE_LOG(LogTemp, Warning, TEXT("Treasure Chest Collected"));
@@ -67,7 +69,7 @@ void AATreasureChest::Collected()
 	}
 }
 
-//
+// Tells Unreal to replicate bCollected to all clients
 void AATreasureChest::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -82,9 +84,9 @@ void AATreasureChest::OnBeginOverlapComponentEvent(UPrimitiveComponent* Overlapp
 	if (!HasAuthority())
 		return;
 		
-	//
+	// Only react to characters (the players)
 	if (Cast<ACharacter>(OtherActor))
 	{
-		Collected();
+		Collected(OtherActor);
 	}
 }
